@@ -6,9 +6,12 @@ import ch.ivyteam.ivy.scrum.management.SprintUser;
 
 public class SprintData {
   public static SprintUser getSprintUser(Sprint sprint, String userId) {
-    for (SprintUser sprintMember : sprint.getMembers()) {
-      if (sprintMember.getUserId().equals(userId)) {
-        return sprintMember;
+    if (sprint.getMembers() != null) {
+      for (SprintUser sprintMember : sprint.getMembers()) {
+        if (sprintMember != null && sprintMember.getUserId() != null && sprintMember.getUserId().equals(userId)) {
+          return sprintMember;
+        }
+
       }
 
     }
