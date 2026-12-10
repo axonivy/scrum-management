@@ -51,7 +51,7 @@
       "config" : {
         "conditions" : {
           "f20" : "in.save",
-          "f24" : "!in.save"
+          "f34" : "!in.save"
         }
       },
       "visual" : {
@@ -59,7 +59,7 @@
       },
       "connect" : [
         { "id" : "f20", "to" : "f5" },
-        { "id" : "f24", "to" : "f35" }
+        { "id" : "f34", "to" : "f32", "via" : [ { "x" : 1008, "y" : 592 }, { "x" : 1280, "y" : 592 } ] }
       ]
     }, {
       "id" : "f27",
@@ -119,15 +119,6 @@
       },
       "visual" : {
         "at" : { "x" : 1280, "y" : 528 }
-      }
-    }, {
-      "id" : "f35",
-      "type" : "DialogCall",
-      "config" : {
-        "dialog" : "ch.ivyteam.ivy.scrum.management.SprintOverview:start()"
-      },
-      "visual" : {
-        "at" : { "x" : 1008, "y" : 624 }
       }
     } ]
 }
