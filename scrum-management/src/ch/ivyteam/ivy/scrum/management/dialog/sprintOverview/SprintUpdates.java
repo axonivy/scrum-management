@@ -12,7 +12,17 @@ public class SprintUpdates {
   public static void check(Sprint sprint) {
     var sprintId = Ivy.repo().getId(sprint);
     var currentSprint = Ivy.repo().find(sprintId, Sprint.class);
+    boolean sprintChanged = false;
     if (currentSprint != null) {
+      if (!sprint.equals(currentSprint)) {
+        sprintChanged = true;
+        sprint.setVersionCode(currentSprint.getVersionCode());
+        sprint.setSprintNumber(currentSprint.getSprintNumber());
+        sprint.setStartDate(currentSprint.getStartDate());
+        sprint.setEndDate(currentSprint.getEndDate());
+        sprint.setMaxWorkingDays(currentSprint.getMaxWorkingDays());
+        sprint.setSprintPointsPerDay(currentSprint.getSprintPointsPerDay());
+      }
       JSONArray changedUsers = new JSONArray();
 
       for (SprintUser user : sprint.getMembers()) {
@@ -33,6 +43,7 @@ public class SprintUpdates {
         }
       }
       PrimeFaces.current().ajax().addCallbackParam("changedUsers", changedUsers);
+      PrimeFaces.current().ajax().addCallbackParam("sprintChanged", sprintChanged);
     }
   }
 }
