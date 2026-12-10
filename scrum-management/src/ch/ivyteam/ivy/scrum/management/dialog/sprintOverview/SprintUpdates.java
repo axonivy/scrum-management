@@ -1,7 +1,5 @@
 package ch.ivyteam.ivy.scrum.management.dialog.sprintOverview;
 
-import java.util.Objects;
-
 import org.primefaces.PrimeFaces;
 import org.primefaces.shaded.json.JSONArray;
 import org.primefaces.shaded.json.JSONObject;
@@ -16,8 +14,7 @@ public class SprintUpdates {
     var currentSprint = Ivy.repo().find(sprintId, Sprint.class);
     boolean sprintChanged = false;
     if (currentSprint != null) {
-      if (!Objects.equals(sprint.getMaxWorkingDays(), currentSprint.getMaxWorkingDays()) || !Objects.equals(sprint.getVersionCode(), currentSprint.getVersionCode()) || !Objects.equals(sprint.getSprintNumber(), currentSprint.getSprintNumber())
-          || !Objects.equals(sprint.getSprintPointsPerDay(), currentSprint.getSprintPointsPerDay()) || !Objects.equals(sprint.getStartDate(), currentSprint.getStartDate()) || !Objects.equals(sprint.getEndDate(), currentSprint.getEndDate())) {
+      if (!sprint.equals(currentSprint)) {
         sprintChanged = true;
         sprint.setVersionCode(currentSprint.getVersionCode());
         sprint.setSprintNumber(currentSprint.getSprintNumber());
