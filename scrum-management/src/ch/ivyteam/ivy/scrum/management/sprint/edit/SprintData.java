@@ -9,17 +9,16 @@ public class SprintData {
     if (sprintId != null && !sprintId.isBlank()) {
 
       Sprint existingSprint = Ivy.repo().find(sprintId, Sprint.class);
+      Sprint updatedSprint = Ivy.repo().update(existingSprint, currentSprint -> {
+        currentSprint.setSprintNumber(sprint.getSprintNumber());
+        currentSprint.setStartDate(sprint.getStartDate());
+        currentSprint.setEndDate(sprint.getEndDate());
+        currentSprint.setMaxWorkingDays(sprint.getMaxWorkingDays());
+        currentSprint.setSprintPointsPerDay(sprint.getSprintPointsPerDay());
+        currentSprint.setVersionCode(sprint.getVersionCode());
+      });
 
-      existingSprint.setSprintNumber(sprint.getSprintNumber());
-      existingSprint.setStartDate(sprint.getStartDate());
-      existingSprint.setEndDate(sprint.getEndDate());
-      existingSprint.setMaxWorkingDays(sprint.getMaxWorkingDays());
-      existingSprint.setSprintPointsPerDay(sprint.getSprintPointsPerDay());
-      existingSprint.setVersionCode(sprint.getVersionCode());
-
-      Ivy.repo().save(existingSprint);
-
-      return existingSprint;
+      return updatedSprint;
 
     }
     throw new IllegalArgumentException("Sprint Id is empty");
