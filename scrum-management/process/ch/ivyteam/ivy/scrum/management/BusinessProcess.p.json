@@ -60,14 +60,11 @@
         },
         "triggerable" : true,
         "task" : {
-          "name" : "UserTask",
-          "description" : "A task that every user gets when a new sprit is created",
+          "name" : "SprintTask",
+          "description" : "A UserTask that every User gets when a new Sprint is created",
           "responsible" : {
             "type" : "USER_FROM_ATTRIBUTE",
             "script" : "param.userName"
-          },
-          "priority" : {
-            "level" : "HIGH"
           }
         }
       },
