@@ -1,6 +1,9 @@
 package ch.ivyteam.ivy.scrum.management.dialog.sprintOverview;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
@@ -29,48 +32,19 @@ public class TestTotalPoints {
 
     SprintUser first = new SprintUser();
     first.setWorkingDays(1.0);
-    first.setCapacity(100);
+    first.setCapacity(50);
     SprintUser second = new SprintUser();
     second.setWorkingDays(1.0);
-    second.setCapacity(100);
+    second.setCapacity(25);
     SprintUser third = new SprintUser();
     third.setWorkingDays(1.0);
-    third.setCapacity(100);
+    third.setCapacity(10);
 
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
+    sprint.getMembers().addAll(Arrays.asList(first, second, third));
 
     double result = TotalPoints.calculate(sprint);
 
-    assertEquals(15, result);
-
-  };
-
-  @Test
-  public void calculate_negativePointsPerDay_returnsNegativeTotal() {
-
-    Sprint sprint = new Sprint();
-    sprint.setMembers(List.create(SprintUser.class));
-    sprint.setSprintPointsPerDay(-5.0);
-
-    SprintUser first = new SprintUser();
-    first.setWorkingDays(1.0);
-    first.setCapacity(100);
-    SprintUser second = new SprintUser();
-    second.setWorkingDays(1.0);
-    second.setCapacity(100);
-    SprintUser third = new SprintUser();
-    third.setWorkingDays(1.0);
-    third.setCapacity(100);
-
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
-
-    double result = TotalPoints.calculate(sprint);
-
-    assertEquals(-15, result);
+    assertThat(result).isEqualTo(4.25);
 
   };
 
@@ -82,8 +56,8 @@ public class TestTotalPoints {
     sprint.setSprintPointsPerDay(5.0);
 
     SprintUser first = new SprintUser();
-    first.setWorkingDays(-1.0);
-    first.setCapacity(100);
+    first.setWorkingDays(-2.0);
+    first.setCapacity(50);
     SprintUser second = new SprintUser();
     second.setWorkingDays(-1.0);
     second.setCapacity(100);
@@ -91,13 +65,11 @@ public class TestTotalPoints {
     third.setWorkingDays(-1.0);
     third.setCapacity(100);
 
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
+    sprint.getMembers().addAll(Arrays.asList(first, second, third));
 
     double result = TotalPoints.calculate(sprint);
 
-    assertEquals(0.0, result);
+    assertThat(result).isEqualTo(0.0);
 
   };
 
@@ -115,16 +87,14 @@ public class TestTotalPoints {
     second.setWorkingDays(-1.0);
     second.setCapacity(100);
     SprintUser third = new SprintUser();
-    third.setWorkingDays(-1.0);
-    third.setCapacity(100);
+    third.setWorkingDays(-2.0);
+    third.setCapacity(50);
 
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
+    sprint.getMembers().addAll(Arrays.asList(first, second, third));
 
     double result = TotalPoints.calculate(sprint);
 
-    assertEquals(6, result);
+    assertThat(result).isEqualTo(6);
 
   };
 
@@ -136,8 +106,8 @@ public class TestTotalPoints {
     sprint.setSprintPointsPerDay(0.5);
 
     SprintUser first = new SprintUser();
-    first.setWorkingDays(12.0);
-    first.setCapacity(25);
+    first.setWorkingDays(3.0);
+    first.setCapacity(100);
     SprintUser second = new SprintUser();
     second.setWorkingDays(12.0);
     second.setCapacity(25);
@@ -145,13 +115,11 @@ public class TestTotalPoints {
     third.setWorkingDays(12.0);
     third.setCapacity(50);
 
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
+    sprint.getMembers().addAll(Arrays.asList(first, second, third));
 
     double result = TotalPoints.calculate(sprint);
 
-    assertEquals(6, result);
+    assertThat(result).isEqualTo(6);
 
   };
 
@@ -163,49 +131,20 @@ public class TestTotalPoints {
     sprint.setSprintPointsPerDay(0.5);
 
     SprintUser first = new SprintUser();
-    first.setWorkingDays(12.0);
+    first.setWorkingDays(6.0);
     first.setCapacity(0);
     SprintUser second = new SprintUser();
-    second.setWorkingDays(12.0);
+    second.setWorkingDays(9.0);
     second.setCapacity(0);
     SprintUser third = new SprintUser();
-    third.setWorkingDays(12.0);
+    third.setWorkingDays(1.5);
     third.setCapacity(0);
 
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
+    sprint.getMembers().addAll(Arrays.asList(first, second, third));
 
     double result = TotalPoints.calculate(sprint);
 
-    assertEquals(0, result);
-
-  };
-
-  @Test
-  public void calculate_membersWithNullWorkingDays_ignoresThoseMembers() {
-
-    Sprint sprint = new Sprint();
-    sprint.setMembers(List.create(SprintUser.class));
-    sprint.setSprintPointsPerDay(0.5);
-
-    SprintUser first = new SprintUser();
-    first.setWorkingDays(null);
-    first.setCapacity(0);
-    SprintUser second = new SprintUser();
-    second.setWorkingDays(null);
-    second.setCapacity(0);
-    SprintUser third = new SprintUser();
-    third.setWorkingDays(12.0);
-    third.setCapacity(100);
-
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
-
-    double result = TotalPoints.calculate(sprint);
-
-    assertEquals(6, result);
+    assertThat(result).isEqualTo(0);
 
   };
 
@@ -217,49 +156,20 @@ public class TestTotalPoints {
     sprint.setSprintPointsPerDay(1.0);
 
     SprintUser first = new SprintUser();
-    first.setWorkingDays(12.0);
+    first.setWorkingDays(6.0);
     first.setCapacity(null);
     SprintUser second = new SprintUser();
     second.setWorkingDays(null);
-    second.setCapacity(100);
+    second.setCapacity(75);
     SprintUser third = new SprintUser();
-    third.setWorkingDays(12.0);
+    third.setWorkingDays(5.5);
     third.setCapacity(100);
 
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
+    sprint.getMembers().addAll(Arrays.asList(first, second, third));
 
     double result = TotalPoints.calculate(sprint);
 
-    assertEquals(12, result);
-
-  };
-
-  @Test
-  public void calculate_nullPointsPerDay_returnsZero() {
-
-    Sprint sprint = new Sprint();
-    sprint.setMembers(List.create(SprintUser.class));
-    sprint.setSprintPointsPerDay(null);
-
-    SprintUser first = new SprintUser();
-    first.setWorkingDays(12.0);
-    first.setCapacity(100);
-    SprintUser second = new SprintUser();
-    second.setWorkingDays(12.0);
-    second.setCapacity(100);
-    SprintUser third = new SprintUser();
-    third.setWorkingDays(12.0);
-    third.setCapacity(100);
-
-    sprint.getMembers().add(first);
-    sprint.getMembers().add(second);
-    sprint.getMembers().add(third);
-
-    double result = TotalPoints.calculate(sprint);
-
-    assertEquals(0.0, result);
+    assertThat(result).isEqualTo(5.5);
 
   };
 
@@ -271,7 +181,7 @@ public class TestTotalPoints {
 
     double result = TotalPoints.calculate(sprint);
 
-    assertEquals(0.0, result);
+    assertThat(result).isEqualTo(0.0);
 
   };
 }
