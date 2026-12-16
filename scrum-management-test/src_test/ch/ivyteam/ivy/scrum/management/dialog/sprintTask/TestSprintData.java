@@ -1,6 +1,6 @@
 package ch.ivyteam.ivy.scrum.management.dialog.sprintTask;
 
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ public class TestSprintData {
     sprint.setMembers(members);
 
     SprintUser actual = SprintData.getSprintUser(sprint, "user-1");
-    assertSame(expected, actual);
+    assertThat(actual).isSameAs(expected);
   };
 
   @Test
@@ -79,6 +79,6 @@ public class TestSprintData {
     members.add(expected2);
 
     SprintUser actual = SprintData.getSprintUser(sprint, "user-1");
-    assertSame(expected2, actual);
+    assertThat(actual).isSameAs(expected2);
   };
 };
