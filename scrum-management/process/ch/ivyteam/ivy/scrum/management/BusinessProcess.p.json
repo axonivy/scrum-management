@@ -61,7 +61,7 @@
         "triggerable" : true,
         "task" : {
           "name" : "SprintTask",
-          "description" : "A UserTask that every User gets when a new Sprint is created",
+          "description" : "A UserTask to fill out sprint presence",
           "responsible" : {
             "type" : "USER_FROM_ATTRIBUTE",
             "script" : "param.userName"
