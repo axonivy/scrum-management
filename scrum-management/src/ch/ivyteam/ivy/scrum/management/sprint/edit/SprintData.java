@@ -8,8 +8,7 @@ public class SprintData {
   public static Sprint update(Sprint sprint, String sprintId) {
     if (sprintId != null && !sprintId.isBlank()) {
 
-      Sprint existingSprint = Ivy.repo().find(sprintId, Sprint.class);
-      Sprint updatedSprint = Ivy.repo().update(existingSprint, currentSprint -> {
+      Sprint updatedSprint = Ivy.repo().update(sprint, currentSprint -> {
         currentSprint.setSprintNumber(sprint.getSprintNumber());
         currentSprint.setStartDate(sprint.getStartDate());
         currentSprint.setEndDate(sprint.getEndDate());
