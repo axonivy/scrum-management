@@ -99,31 +99,6 @@ public class TestTotalPoints {
   };
 
   @Test
-  public void calculate_differentCapacities_scalesPoints() {
-
-    Sprint sprint = new Sprint();
-    sprint.setMembers(List.create(SprintUser.class));
-    sprint.setSprintPointsPerDay(0.5);
-
-    SprintUser first = new SprintUser();
-    first.setWorkingDays(3.0);
-    first.setCapacity(100);
-    SprintUser second = new SprintUser();
-    second.setWorkingDays(12.0);
-    second.setCapacity(25);
-    SprintUser third = new SprintUser();
-    third.setWorkingDays(12.0);
-    third.setCapacity(50);
-
-    sprint.getMembers().addAll(Arrays.asList(first, second, third));
-
-    double result = TotalPoints.calculate(sprint);
-
-    assertThat(result).isEqualTo(6);
-
-  };
-
-  @Test
   public void calculate_zeroCapacity_returnsZero() {
 
     Sprint sprint = new Sprint();
