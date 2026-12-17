@@ -12,6 +12,17 @@
       <ui:define name="title">Sprint Overview</ui:define>
       <ui:define name="content">
         <style type="text/css">
+          #content {
+            width: 100%;
+            max-width: none;
+            box-sizing: border-box;
+          }
+
+          .rounded-table thead > tr > th,
+          .rounded-table .ui-datatable-data > tr > td {
+            text-align: center;
+          }
+
           .days-missing > td {
             background-color: var(--error-color);
           }
@@ -23,8 +34,92 @@
           .rounded-table .ui-datatable-data > tr > td:last-child {
             border-radius: 0 8px 8px 0;
           }
+          /* Calendar Buttons states */
+          .rounded-table .calendar-day {
+            --calendar-background: var(--cyan-700);
+          }
+
+          .rounded-table .cool-stuff .calendar-day {
+            --calendar-background: repeating-linear-gradient(
+              to bottom right,
+              var(--surface-400) 0 2px,
+              var(--surface-a) 2px 6px
+            );
+          }
+
+          .rounded-table .review .calendar-day {
+            --calendar-background: var(--surface-a);
+            position: relative;
+          }
+
+          .rounded-table .review .calendar-day::after {
+            content: "R";
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--yellow-500);
+            font-weight: bold;
+            pointer-events: none;
+          }
+
+          .rounded-table .review .calendar-day::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background-image: inherit;
+            z-index: 1;
+            pointer-events: none;
+          }
+
+          .rounded-table .calendar-day:disabled {
+            opacity: 1;
+          }
+          .rounded-table .calendar-day.present {
+            background: var(--calendar-background);
+          }
+
+          .rounded-table .calendar-day.morning {
+            background:
+              linear-gradient(
+                to bottom right,
+                var(--warning-color) 50%,
+                transparent 50%
+              ),
+              var(--calendar-background);
+          }
+
+          .rounded-table .calendar-day.afternoon {
+            background:
+              linear-gradient(
+                to bottom right,
+                transparent 50%,
+                var(--warning-color) 50%
+              ),
+              var(--calendar-background);
+          }
+
+          .rounded-table .calendar-day.absent {
+            background: linear-gradient(var(--red-500), var(--red-500));
+          }
         </style>
         <script type="text/javascript">
+          function nextCalendarState(button) {
+            const states = ["present", "morning", "afternoon", "absent"];
+            const currentIndex = states.findIndex((state) =>
+              button.classList.contains(state),
+            );
+
+            if (currentIndex === -1) {
+              console.error("Unknown calendar state", button);
+              return;
+            }
+            const nextIndex = (currentIndex + 1) % states.length;
+            button.classList.replace(states[currentIndex], states[nextIndex]);
+          }
+
           function refreshChangedUsers(changes) {
             if (!changes) {
               return;
@@ -42,11 +137,13 @@
                   Number("#{data.sprint.sprintPointsPerDay}")) /
                 100;
 
-              row.cells[1].querySelector(".ui-cell-editor-output").textContent =
-                Number(days);
-              row.cells[2].querySelector(".ui-cell-editor-output").textContent =
-                Number(capacity) + "%";
-              row.cells[3].textContent = points.toFixed(1);
+              row.querySelector(
+                ".days-cell .ui-cell-editor-output",
+              ).textContent = Number(days);
+              row.querySelector(
+                ".capacity-cell .ui-cell-editor-output",
+              ).textContent = Number(capacity) + "%";
+              row.querySelector(".points-cell").textContent = points.toFixed(1);
               row.classList.remove("days-missing");
             });
           }
@@ -83,9 +180,7 @@
             id="sprint-datatable"
             scrollable="true"
             allowUnsorting="true"
-            liveResize="true"
-            resizableColumns="true"
-            cellNavigation="true"
+            cellNavigation="false"
             rowHover="true"
             styleClass="rounded-table"
             rowStyleClass="#{member.workingDays.intValue() lt 0 ? 'days-missing' : ''} user-#{member.userId}"
@@ -100,6 +195,7 @@
               headerText="Name"
               title="Name of user"
               sortBy="#{member.name}"
+              style="width: 10rem; text-align: left"
             >
               <div
                 style="
@@ -122,10 +218,54 @@
                 <h:outputText value="#{member.name}" />
               </div>
             </p:column>
+            <p:columns
+              value="#{[
+  {'weekday': 'Mo', 'date': '07.12'}, {'weekday': 'Di', 'date': '08.12'}, {'weekday': 'Mi', 'date': '09.12'},
+  {'weekday': 'Do', 'date': '10.12'}, {'weekday': 'Fr', 'date': '11.12'}, {'weekday': 'Mo', 'date': '14.12'},
+  {'weekday': 'Di', 'date': '15.12'}, {'weekday': 'Mi', 'date': '16.12'}, {'weekday': 'Do', 'date': '17.12'},
+  {'weekday': 'Fr', 'date': '18.12'}, {'weekday': 'Mo', 'date': '21.12'}, {'weekday': 'Di', 'date': '22.12'},
+  {'weekday': 'Mi', 'date': '23.12'}, {'weekday': 'Do', 'date': '24.12'}, {'weekday': 'Fr', 'date': '25.12'}
+]}"
+              var="day"
+              style="width: 2.5rem; text-align: center; padding: 0.125rem"
+              styleClass="#{day['date'] eq '07.12' or day['date'] eq '08.12' ? 'cool-stuff' : day['date'] eq '23.12' ? 'review' : ''}"
+            >
+              <f:facet name="header">
+                <h:panelGroup>
+                  <h:outputText value="#{day['weekday']}" />
+                  <br />
+                  <h:outputText value="#{day['date']}" style="font-size: 85%" />
+                </h:panelGroup>
+              </f:facet>
+              <p:cellEditor>
+                <f:facet name="output">
+                  <p:commandButton
+                    type="button"
+                    disabled="true"
+                    styleClass="calendar-day present"
+                    style="width: 2rem; height: 2rem; padding: 0"
+                    value=""
+                  >
+                  </p:commandButton>
+                </f:facet>
+                <f:facet name="input">
+                  <p:commandButton
+                    type="button"
+                    styleClass="calendar-day present"
+                    style="width: 2rem; height: 2rem; padding: 0"
+                    value=""
+                    onclick="nextCalendarState(this)"
+                  >
+                  </p:commandButton>
+                </f:facet>
+              </p:cellEditor>
+            </p:columns>
             <p:column
               headerText="Days"
               title="Days the user is working"
               sortBy="#{member.workingDays.doubleValue()}"
+              style="width: 4.5rem"
+              styleClass="days-cell"
             >
               <p:cellEditor>
                 <f:facet name="output">
@@ -149,6 +289,8 @@
               headerText="Capacity"
               title="Percentage user is working on sprint"
               sortBy="#{member.capacity.doubleValue()}"
+              style="width: 6rem"
+              styleClass="capacity-cell"
             >
               <p:cellEditor>
                 <f:facet name="output">
@@ -170,6 +312,8 @@
               headerText="Points (#{data.sprint.sprintPointsPerDay})"
               title="Points/Day#{data.sprint.sprintPointsPerDay}"
               sortBy="#{member.workingDays.intValue() lt 0 ? 0.0 : member.capacity.doubleValue() / 100 * member.workingDays.doubleValue() * data.sprint.sprintPointsPerDay.doubleValue()}"
+              style="width: 6.5rem"
+              styleClass="points-cell"
             >
               <h:outputText
                 value="#{member.workingDays.intValue() lt 0 ? 0.0 : member.capacity.doubleValue() / 100 * member.workingDays.doubleValue() * data.sprint.sprintPointsPerDay.doubleValue()}"
@@ -178,7 +322,7 @@
                 <f:convertNumber pattern="#0.0" />
               </h:outputText>
             </p:column>
-            <p:column style="width: 6rem" headerText="Edit">
+            <p:column style="width: 4.5rem" headerText="Edit">
               <p:rowEditor />
             </p:column>
           </p:dataTable>
