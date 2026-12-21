@@ -22,7 +22,7 @@ public class TestMaxWorkingDays {
     Float maxWorkingDays = 0F;
     maxWorkingDays = MaxWorkingDays.calculate(sprint);
 
-    assertThat(maxWorkingDays).isEqualTo(12);
+    assertThat(maxWorkingDays).isEqualTo(10);
   }
 
   @Test

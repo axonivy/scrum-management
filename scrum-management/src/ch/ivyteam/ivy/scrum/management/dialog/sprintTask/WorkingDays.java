@@ -17,12 +17,6 @@ public class WorkingDays {
 
             Calendar endDate = Calendar.getInstance();
             endDate.setTime(sprint.getEndDate());
-            Calendar lastWednesday = Calendar.getInstance();
-            lastWednesday.setTime(sprint.getEndDate());
-
-            while (lastWednesday.get(Calendar.DAY_OF_WEEK) != Calendar.WEDNESDAY) {
-                lastWednesday.add(Calendar.DAY_OF_MONTH, -1);
-            }
 
             while (!currentDate.after(endDate)) {
 
@@ -33,14 +27,9 @@ public class WorkingDays {
                         currentDate.get(Calendar.MONTH) + 1,
                         currentDate.get(Calendar.DAY_OF_MONTH));
 
-                boolean isLastWednesday =
-                        currentDate.get(Calendar.YEAR) == lastWednesday.get(Calendar.YEAR)
-                                && currentDate.get(Calendar.DAY_OF_YEAR) == lastWednesday.get(Calendar.DAY_OF_YEAR);
-
-                if (day != Calendar.SATURDAY && day != Calendar.SUNDAY && !isLastWednesday) {
+                if (day != Calendar.SATURDAY && day != Calendar.SUNDAY) {
                     workingDates.add(date);
                 }
-
                 currentDate.add(Calendar.DAY_OF_MONTH, 1);
             }
         }

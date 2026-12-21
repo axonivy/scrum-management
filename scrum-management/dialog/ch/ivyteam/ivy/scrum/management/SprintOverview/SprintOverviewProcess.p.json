@@ -103,10 +103,13 @@
           "code" : [
             "import ch.ivyteam.ivy.scrum.management.Sprint;",
             "import ch.ivyteam.ivy.scrum.management.dialog.sprintOverview.ChangeSprint;",
+            "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.WorkingDays;",
             "",
             "ChangeSprint.Result result = ChangeSprint.nextSprint(in.sprint , in.sprintIndex);",
             "out.sprint = result.sprint();",
-            "out.sprintIndex = result.sprintIndex();"
+            "out.sprintIndex = result.sprintIndex();",
+            "out.sprintDays = WorkingDays.calculate(out.sprint);",
+            "out.changeCount = 0;"
           ]
         }
       },
@@ -160,10 +163,13 @@
           "code" : [
             "import ch.ivyteam.ivy.scrum.management.Sprint;",
             "import ch.ivyteam.ivy.scrum.management.dialog.sprintOverview.ChangeSprint;",
+            "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.WorkingDays;",
             "",
             "ChangeSprint.Result result = ChangeSprint.lastSprint(in.sprint , in.sprintIndex);",
             "out.sprint = result.sprint();",
-            "out.sprintIndex = result.sprintIndex();"
+            "out.sprintIndex = result.sprintIndex();",
+            "out.sprintDays = WorkingDays.calculate(out.sprint);",
+            "out.changeCount = 0;"
           ]
         }
       },
@@ -188,13 +194,17 @@
       "config" : {
         "output" : {
           "code" : [
+            "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.WorkingDays;",
+            "import ch.ivyteam.ivy.scrum.management.SprintTask.SprintTaskData;",
             "import ch.ivyteam.ivy.scrum.management.dialog.sprintOverview.SprintPropertys;",
             "import ch.ivyteam.ivy.scrum.management.dialog.sprintOverview.ChangeSprint;",
+            "",
             "",
             "ChangeSprint.Result result = SprintPropertys.get(in.sprint , in.sprintIndex);",
             "",
             "out.sprint = result.sprint();",
-            "out.sprintIndex = result.sprintIndex();"
+            "out.sprintIndex = result.sprintIndex();",
+            "out.sprintDays = WorkingDays.calculate(out.sprint);"
           ]
         }
       },
@@ -282,7 +292,7 @@
         "output" : {
           "code" : [
             "import ch.ivyteam.ivy.scrum.management.dialog.sprintOverview.SprintUpdates;",
-            "SprintUpdates.check(in.sprint);"
+            "out.changeCount = SprintUpdates.check(in.sprint);"
           ]
         }
       },
@@ -291,6 +301,54 @@
       },
       "connect" : [
         { "id" : "f55", "to" : "f52", "color" : "default" }
+      ]
+    }, {
+      "id" : "f56",
+      "type" : "HtmlDialogMethodStart",
+      "name" : "reloadSprint()",
+      "config" : {
+        "signature" : "reloadSprint",
+        "guid" : "1A29CF4F0452DD70"
+      },
+      "visual" : {
+        "at" : { "x" : 96, "y" : 824 }
+      },
+      "connect" : [
+        { "id" : "f59", "to" : "f58" }
+      ]
+    }, {
+      "id" : "f57",
+      "type" : "HtmlDialogEnd",
+      "visual" : {
+        "at" : { "x" : 536, "y" : 824 }
+      }
+    }, {
+      "id" : "f58",
+      "type" : "Script",
+      "name" : "Reload Sprint",
+      "config" : {
+        "output" : {
+          "code" : [
+            "import ch.ivyteam.ivy.scrum.management.Sprint;",
+            "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.WorkingDays;",
+            "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.SprintData;",
+            "",
+            "",
+            "String sprintId = ivy.repo.getId(in.sprint);",
+            "Sprint currentSprint = SprintData.getSprint(sprintId);",
+            "if (currentSprint != null) {",
+            "  out.sprint = currentSprint;",
+            "  out.sprintDays = WorkingDays.calculate(out.sprint);",
+            "}",
+            "out.changeCount = 0;"
+          ]
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 296, "y" : 824 }
+      },
+      "connect" : [
+        { "id" : "f60", "to" : "f57", "color" : "default" }
       ]
     } ]
 }

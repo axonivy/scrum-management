@@ -15,7 +15,15 @@
         <style type="text/css"></style>
         <h:form id="CreateSprintForm">
           <p:messages id="messages" showDetail="true" />
-          <p:card >
+          <p:outputPanel id="dateError">
+            <p:staticMessage
+              severity="error"
+              summary="Invalid sprint dates"
+              detail="A sprint needs at least five weekdays"
+              rendered="#{data.dateInvalid}"
+            />
+          </p:outputPanel>
+          <p:card>
             <div class="grid">
               <div class="field col-12">
                 <p:card style="width: 100%">
@@ -138,7 +146,7 @@
                     value="Save"
                     styleClass="ui-button-raised ui-button-primary"
                     process="@form"
-                    update="messages"
+                    update="messages dateError"
                     actionListener="#{logic.save}"
                     icon="pi pi-save"
                     style="padding: 8px 16px; margin-left: 5px"

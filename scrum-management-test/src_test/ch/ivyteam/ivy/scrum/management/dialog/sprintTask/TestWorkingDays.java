@@ -14,7 +14,7 @@ import ch.ivyteam.ivy.scrum.management.Sprint;
 @IvyTest
 public class TestWorkingDays {
   @Test
-  public void calculate_standardSprint_excludesWeekendAndLastWednesday() {
+  public void calculate_standardSprint_excludesWeekendAndIncludesWednesday() {
     Sprint sprint = new Sprint();
     sprint.setStartDate(Date.valueOf("2026-01-05"));
     sprint.setEndDate(Date.valueOf("2026-01-16"));
@@ -29,6 +29,7 @@ public class TestWorkingDays {
         LocalDate.of(2026, 1, 9),
         LocalDate.of(2026, 1, 12),
         LocalDate.of(2026, 1, 13),
+        LocalDate.of(2026, 1, 14),
         LocalDate.of(2026, 1, 15),
         LocalDate.of(2026, 1, 16));
   }
@@ -72,7 +73,7 @@ public class TestWorkingDays {
   }
 
   @Test
-  public void calculate_lastWednesdayAtStart_excludesWednesday() {
+  public void calculate_wednesdayAtStart_includesWednesday() {
     Sprint sprint = new Sprint();
     sprint.setStartDate(Date.valueOf("2026-01-14"));
     sprint.setEndDate(Date.valueOf("2026-01-15"));
@@ -80,19 +81,21 @@ public class TestWorkingDays {
     List<LocalDate> workingDates = WorkingDays.calculate(sprint);
 
     assertThat(workingDates).containsExactly(
+        LocalDate.of(2026, 1, 14),
         LocalDate.of(2026, 1, 15));
 
   }
 
   @Test
-  public void calculate_singleLastWednesday_returnsEmptyList() {
+  public void calculate_singleWednesday_returnsWednesday() {
     Sprint sprint = new Sprint();
     sprint.setStartDate(Date.valueOf("2026-01-14"));
     sprint.setEndDate(Date.valueOf("2026-01-14"));
 
     List<LocalDate> workingDates = WorkingDays.calculate(sprint);
 
-    assertThat(workingDates).isEmpty();
+    assertThat(workingDates).containsExactly(
+        LocalDate.of(2026, 1, 14));
 
   }
 }

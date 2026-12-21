@@ -130,36 +130,15 @@
               console.error("Unknown calendar state", button);
               return;
             }
-            const nextIndex = (currentIndex + 1) % states.length;
-            button.classList.replace(states[currentIndex], states[nextIndex]);
-          }
+            const nextState = states[(currentIndex + 1) % states.length];
+            button.classList.replace(states[currentIndex], nextState);
 
-          function refreshChangedUsers(changes) {
-            if (!changes) {
-              return;
+            const hiddenInput = button.parentElement.querySelector(
+              'input[type="hidden"]',
+            );
+            if (hiddenInput) {
+              hiddenInput.value = nextState;
             }
-            changes.forEach((change) => {
-              const { id, days, capacity } = change;
-              const row = document.querySelector("tr.user-" + id);
-              if (!row) {
-                return;
-              }
-
-              const points =
-                (Number(days) *
-                  Number(capacity) *
-                  Number("#{data.sprint.sprintPointsPerDay}")) /
-                100;
-
-              row.querySelector(
-                ".days-cell .ui-cell-editor-output",
-              ).textContent = Number(days);
-              row.querySelector(
-                ".capacity-cell .ui-cell-editor-output",
-              ).textContent = Number(capacity) + "%";
-              row.querySelector(".points-cell").textContent = points.toFixed(1);
-              row.classList.remove("days-missing");
-            });
           }
         </script>
         <h:form id="form">
@@ -197,7 +176,7 @@
             cellNavigation="false"
             rowHover="true"
             styleClass="rounded-table"
-            rowStyleClass="#{member.workingDays.intValue() lt 0 ? 'days-missing' : ''} user-#{member.userId}"
+            rowStyleClass="#{member.workingDays.intValue() lt 0 ? 'days-missing' : ''}"
           >
             <p:ajax
               event="rowEdit"
@@ -233,22 +212,21 @@
               </div>
             </p:column>
             <p:columns
-              value="#{[
-  {'weekday': 'Mo', 'date': '07.12'}, {'weekday': 'Di', 'date': '08.12'}, {'weekday': 'Mi', 'date': '09.12'},
-  {'weekday': 'Do', 'date': '10.12'}, {'weekday': 'Fr', 'date': '11.12'}, {'weekday': 'Mo', 'date': '14.12'},
-  {'weekday': 'Di', 'date': '15.12'}, {'weekday': 'Mi', 'date': '16.12'}, {'weekday': 'Do', 'date': '17.12'},
-  {'weekday': 'Fr', 'date': '18.12'}, {'weekday': 'Mo', 'date': '21.12'}, {'weekday': 'Di', 'date': '22.12'},
-  {'weekday': 'Mi', 'date': '23.12'}, {'weekday': 'Do', 'date': '24.12'}, {'weekday': 'Fr', 'date': '25.12'}
-]}"
+              value="#{data.sprintDays}"
               var="day"
               style="width: 2.5rem; text-align: center; padding: 0.125rem"
-              styleClass="#{day['date'] eq '07.12' or day['date'] eq '08.12' ? 'cool-stuff' : day['date'] eq '23.12' ? 'review' : ''}"
+              styleClass="#{data.sprintDays.indexOf(day) lt 2 ? 'cool-stuff' : (day.dayOfWeek.value eq 3 and data.sprintDays.indexOf(day) ge data.sprintDays.size() - 5) ? 'review' : ''}"
             >
               <f:facet name="header">
                 <h:panelGroup>
-                  <h:outputText value="#{day['weekday']}" />
+                  <h:outputText
+                    value="#{day.dayOfWeek.value eq 1 ? 'Mo' : day.dayOfWeek.value eq 2 ? 'Di' : day.dayOfWeek.value eq 3 ? 'Mi' : day.dayOfWeek.value eq 4 ? 'Do' : 'Fr'}"
+                  />
                   <br />
-                  <h:outputText value="#{day['date']}" style="font-size: 85%" />
+                  <h:outputText
+                    value="#{day.dayOfMonth lt 10 ? '0' : ''}#{day.dayOfMonth}.#{day.monthValue lt 10 ? '0' : ''}#{day.monthValue}"
+                    style="font-size: 85%"
+                  />
                 </h:panelGroup>
               </f:facet>
               <p:cellEditor>
@@ -256,16 +234,17 @@
                   <p:commandButton
                     type="button"
                     disabled="true"
-                    styleClass="calendar-day present"
+                    styleClass="calendar-day #{member.dayStates[day.toString()] eq null or member.dayStates[day.toString()] eq '' ? 'present' : member.dayStates[day.toString()]}"
                     style="width: 2rem; height: 2rem; padding: 0"
                     value=""
                   >
                   </p:commandButton>
                 </f:facet>
                 <f:facet name="input">
+                  <h:inputHidden value="#{member.dayStates[day.toString()]}" />
                   <p:commandButton
                     type="button"
-                    styleClass="calendar-day present"
+                    styleClass="calendar-day #{member.dayStates[day.toString()] eq null or member.dayStates[day.toString()] eq '' ? 'present' : member.dayStates[day.toString()]}"
                     style="width: 2rem; height: 2rem; padding: 0"
                     value=""
                     onclick="nextCalendarState(this)"
@@ -279,30 +258,19 @@
               title="Days the user is working"
               sortBy="#{member.workingDays.doubleValue()}"
               styleClass="days-cell"
+              style="white-space: nowrap"
             >
-              <p:cellEditor>
-                <f:facet name="output">
-                  <h:outputText
-                    value="#{member.workingDays}"
-                    rendered="#{member.workingDays.intValue() ge 0}"
-                  />
-                </f:facet>
-                <f:facet name="input">
-                  <p:inputNumber
-                    value="#{member.workingDays}"
-                    minValue="0"
-                    maxValue="#{data.sprint.maxWorkingDays}"
-                    decimalPlaces="1"
-                    emptyValue="empty"
-                  />
-                </f:facet>
-              </p:cellEditor>
+              <h:outputText
+                value="#{member.workingDays}"
+                rendered="#{member.workingDays.intValue() ge 0}"
+              />
             </p:column>
             <p:column
               headerText="Capacity"
               title="Percentage user is working on sprint"
               sortBy="#{member.capacity.doubleValue()}"
               styleClass="capacity-cell"
+              style="white-space: nowrap"
             >
               <p:cellEditor>
                 <f:facet name="output">
@@ -325,6 +293,7 @@
               title="Points/Day#{data.sprint.sprintPointsPerDay}"
               sortBy="#{member.workingDays.intValue() lt 0 ? 0.0 : member.capacity.doubleValue() / 100 * member.workingDays.doubleValue() * data.sprint.sprintPointsPerDay.doubleValue()}"
               styleClass="points-cell"
+              style="white-space: nowrap"
             >
               <h:outputText
                 value="#{member.workingDays.intValue() lt 0 ? 0.0 : member.capacity.doubleValue() / 100 * member.workingDays.doubleValue() * data.sprint.sprintPointsPerDay.doubleValue()}"
@@ -333,7 +302,10 @@
                 <f:convertNumber pattern="#0.0" />
               </h:outputText>
             </p:column>
-            <p:column style="width: 4.5rem" headerText="Edit">
+            <p:column
+              style="width: 4.5rem; white-space: nowrap"
+              headerText="Edit"
+            >
               <p:rowEditor />
             </p:column>
           </p:dataTable>
@@ -346,7 +318,8 @@
             interval="5"
             process="@this"
             listener="#{logic.checkSprintUpdates}"
-            oncomplete="refreshChangedUsers(args.changedUsers); if (args.sprintChanged) {refreshSprintTable();} "
+            global="false"
+            update="refresh-area"
           />
           <br />
           <div
@@ -370,6 +343,23 @@
               class="command-btns"
               style="display: flex; align-items: center; gap: 8px"
             >
+              <h:panelGroup id="refresh-area" layout="block">
+                <p:badge
+                  value="#{data.changeCount}"
+                  severity="danger"
+                  rendered="#{data.changeCount gt 0}"
+                >
+                  <p:commandButton
+                    icon="pi pi-sync"
+                    value="Refresh"
+                    styleClass="ui-button-info"
+                    process="@this"
+                    actionListener="#{logic.reloadSprint()}"
+                    style="background: var(--ivy-primary-light-color)"
+                    update="sprint-header sprint-datatable totalpoints refresh-area"
+                  />
+                </p:badge>
+              </h:panelGroup>
               <p:link
                 id="editopensprint"
                 value="Edit"

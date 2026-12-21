@@ -1,5 +1,6 @@
 package ch.ivyteam.ivy.scrum.management.sprint.create;
 
+import java.util.HashMap;
 import java.util.List;
 
 import ch.ivyteam.ivy.environment.Ivy;
@@ -35,6 +36,7 @@ public class SaveNewSprint {
       member.setName(user.getFullName());
       member.setWorkingDays(-1.0);
       member.setCapacity(0);
+      member.setDayStates(new HashMap<>());
       if (previousSprint != null) {
         for (SprintUser old : previousSprint.getMembers()) {
           if (old.getUserId().equals(member.getUserId())) {

@@ -17,5 +17,13 @@
   }, {
     "name" : "userId",
     "modifiers" : [ ]
+  }, {
+    "name" : "sprintDays",
+    "type" : "List<java.time.LocalDate>",
+    "modifiers" : [ ]
+  }, {
+    "name" : "changeCount",
+    "type" : "java.lang.Integer",
+    "modifiers" : [ ]
   } ]
 }

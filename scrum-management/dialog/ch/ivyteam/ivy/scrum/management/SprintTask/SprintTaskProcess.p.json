@@ -87,8 +87,18 @@
       "config" : {
         "output" : {
           "code" : [
-            "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.SaveTask;",
-            "SaveTask.saveUserInputs(in.sprint , in.member , in.absenceDays);"
+            "import java.time.LocalDate;",
+            "import ch.ivyteam.ivy.scrum.management.dialog.sprintOverview.UserData;",
+            "",
+            "for (LocalDate date : in.workingDates) {",
+            "  String key = date.toString();",
+            "  if (in.absenceDays != null && in.absenceDays.contains(date)) {",
+            "    in.member.dayStates.put(key, \"absent\");",
+            "  } else if (\"absent\".equals(in.member.dayStates.get(key))) {",
+            "    in.member.dayStates.put(key, \"present\");",
+            "  }",
+            "}",
+            "UserData.save(in.sprint , in.userId);"
           ]
         }
       },
@@ -126,8 +136,17 @@
       "config" : {
         "output" : {
           "code" : [
+            "import java.time.LocalDate;",
+            "import java.util.ArrayList;",
             "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.WorkingDays;",
-            "out.workingDates = WorkingDays.calculate(in.sprint);"
+            "out.workingDates = WorkingDays.calculate(in.sprint);",
+            "",
+            "out.absenceDays = new ArrayList();",
+            "for (LocalDate date : out.workingDates) {",
+            "  if (\"absent\".equals(in.member.dayStates.get(date.toString()))) {",
+            "    out.absenceDays.add(date);",
+            "  }",
+            "}"
           ]
         }
       },

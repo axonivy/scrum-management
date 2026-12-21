@@ -14,5 +14,8 @@
     "name" : "userId"
   }, {
     "name" : "userName"
+  }, {
+    "name" : "dayStates",
+    "type" : "java.util.Map<java.lang.String, java.lang.String>"
   } ]
 }

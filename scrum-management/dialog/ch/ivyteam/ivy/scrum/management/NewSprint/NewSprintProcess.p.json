@@ -56,7 +56,7 @@
         "description" : "Saves the dataclasses in business data class and closes it shortly after"
       },
       "connect" : [
-        { "id" : "f47", "to" : "f48" }
+        { "id" : "f68", "to" : "f48" }
       ]
     }, {
       "id" : "f17",
@@ -66,7 +66,7 @@
         "guid" : "1A0CD5E73949029E"
       },
       "visual" : {
-        "at" : { "x" : 96, "y" : 272 }
+        "at" : { "x" : 96, "y" : 360 }
       },
       "connect" : [
         { "id" : "f59", "to" : "f58" }
@@ -80,7 +80,7 @@
         "guid" : "1A11143F9DBCD818"
       },
       "visual" : {
-        "at" : { "x" : 96, "y" : 384 },
+        "at" : { "x" : 96, "y" : 472 },
         "labelOffset" : { "x" : 3, "y" : 35 }
       },
       "connect" : [
@@ -90,7 +90,7 @@
       "id" : "f23",
       "type" : "HtmlDialogEnd",
       "visual" : {
-        "at" : { "x" : 360, "y" : 384 }
+        "at" : { "x" : 360, "y" : 472 }
       }
     }, {
       "id" : "f25",
@@ -105,7 +105,7 @@
         }
       },
       "visual" : {
-        "at" : { "x" : 224, "y" : 384 },
+        "at" : { "x" : 224, "y" : 472 },
         "description" : "Calculates the max working days excludes review day and weekends (saturday, sunday)"
       },
       "connect" : [
@@ -114,29 +114,29 @@
     }, {
       "id" : "f48",
       "type" : "Script",
-      "name" : "SetsSaveTrue",
+      "name" : "checkWorkingDays",
       "config" : {
         "output" : {
-          "code" : "out.save = true;"
+          "code" : [
+            "import ch.ivyteam.ivy.scrum.management.dialog.sprintTask.WorkingDays;",
+            "",
+            "boolean valid = WorkingDays.calculate(in.sprint).size() >= 5;",
+            "out.dateInvalid = !valid;",
+            "out.save = valid;"
+          ]
         }
       },
       "visual" : {
         "at" : { "x" : 224, "y" : 168 }
       },
       "connect" : [
-        { "id" : "f55", "to" : "f57" }
+        { "id" : "f72", "to" : "f73", "color" : "default" }
       ]
-    }, {
-      "id" : "f57",
-      "type" : "HtmlDialogExit",
-      "visual" : {
-        "at" : { "x" : 360, "y" : 168 }
-      }
     }, {
       "id" : "f58",
       "type" : "HtmlDialogExit",
       "visual" : {
-        "at" : { "x" : 360, "y" : 272 }
+        "at" : { "x" : 360, "y" : 360 }
       }
     }, {
       "id" : "f60",
@@ -157,5 +157,33 @@
       "connect" : [
         { "id" : "f61", "to" : "f1", "color" : "default" }
       ]
+    }, {
+      "id" : "f64",
+      "type" : "HtmlDialogEnd",
+      "visual" : {
+        "at" : { "x" : 576, "y" : 168 }
+      }
+    }, {
+      "id" : "f73",
+      "type" : "Alternative",
+      "config" : {
+        "conditions" : {
+          "f74" : "!in.save",
+          "f76" : "in.save"
+        }
+      },
+      "visual" : {
+        "at" : { "x" : 360, "y" : 168 }
+      },
+      "connect" : [
+        { "id" : "f74", "to" : "f64", "color" : "default" },
+        { "id" : "f76", "to" : "f75" }
+      ]
+    }, {
+      "id" : "f75",
+      "type" : "HtmlDialogExit",
+      "visual" : {
+        "at" : { "x" : 360, "y" : 272 }
+      }
     } ]
 }

@@ -27,9 +27,7 @@ public class MaxWorkingDays {
 
         currentDate.add(Calendar.DAY_OF_MONTH, 1);
       }
-      if (maxworkingdays >= 1) {
-        maxworkingdays--;
-      }
+      maxworkingdays = Math.max(0f, maxworkingdays - 3f);
 
       sprint.setMaxWorkingDays(maxworkingdays);
     }

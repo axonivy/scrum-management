@@ -17,5 +17,9 @@
     "name" : "save",
     "type" : "Boolean",
     "modifiers" : [ ]
+  }, {
+    "name" : "dateInvalid",
+    "type" : "Boolean",
+    "modifiers" : [ ]
   } ]
 }
