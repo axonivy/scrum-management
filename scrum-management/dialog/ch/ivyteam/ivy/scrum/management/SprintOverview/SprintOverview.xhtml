@@ -18,9 +18,23 @@
             box-sizing: border-box;
           }
 
+          .rounded-table .ui-datatable-tablewrapper {
+            overflow-x: auto;
+          }
+
           .rounded-table thead > tr > th,
           .rounded-table .ui-datatable-data > tr > td {
             text-align: center;
+          }
+
+          .rounded-table
+            :is(thead > tr > th, .ui-datatable-data > tr > td):is(
+              .days-cell,
+              .capacity-cell,
+              .points-cell
+            ) {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
           }
 
           .days-missing > td {
@@ -36,7 +50,7 @@
           }
           /* Calendar Buttons states */
           .rounded-table .calendar-day {
-            --calendar-background: var(--cyan-700);
+            --calendar-background: var(--ivy-primary-color);
           }
 
           .rounded-table .cool-stuff .calendar-day {
@@ -59,7 +73,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: var(--yellow-500);
+            color: var(--ivy-primary-light-color);
             font-weight: bold;
             pointer-events: none;
           }
@@ -177,8 +191,8 @@
             editable="true"
             rowEditMode="lazy"
             rowKey="#{member.userId}"
+            tableStyle="table-layout: auto"
             id="sprint-datatable"
-            scrollable="true"
             allowUnsorting="true"
             cellNavigation="false"
             rowHover="true"
@@ -195,7 +209,7 @@
               headerText="Name"
               title="Name of user"
               sortBy="#{member.name}"
-              style="width: 10rem; text-align: left"
+              style="text-align: left; white-space: nowrap"
             >
               <div
                 style="
@@ -264,7 +278,6 @@
               headerText="Days"
               title="Days the user is working"
               sortBy="#{member.workingDays.doubleValue()}"
-              style="width: 4.5rem"
               styleClass="days-cell"
             >
               <p:cellEditor>
@@ -289,7 +302,6 @@
               headerText="Capacity"
               title="Percentage user is working on sprint"
               sortBy="#{member.capacity.doubleValue()}"
-              style="width: 6rem"
               styleClass="capacity-cell"
             >
               <p:cellEditor>
@@ -312,7 +324,6 @@
               headerText="Points (#{data.sprint.sprintPointsPerDay})"
               title="Points/Day#{data.sprint.sprintPointsPerDay}"
               sortBy="#{member.workingDays.intValue() lt 0 ? 0.0 : member.capacity.doubleValue() / 100 * member.workingDays.doubleValue() * data.sprint.sprintPointsPerDay.doubleValue()}"
-              style="width: 6.5rem"
               styleClass="points-cell"
             >
               <h:outputText
